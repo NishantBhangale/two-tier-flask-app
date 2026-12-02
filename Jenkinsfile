@@ -13,7 +13,7 @@ pipeline{
         }
         stage("Test"){
             steps{
-                echo "testing"
+                echo "Testing"
             }
         }
         stage("Push to Docker Hub"){
