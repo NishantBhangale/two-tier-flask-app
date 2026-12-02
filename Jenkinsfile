@@ -6,6 +6,11 @@ pipeline{
               git url: "https://github.com/NishantBhangale/two-tier-flask-app.git", branch: "master"
             }
         }
+        stage("Trivy File System Scan"){
+            steps{
+                sh "trivy fs . -o result.json"
+            }
+        }
         stage("Build"){
             steps{
                 sh "docker build -t two-tier-flask-app ."
@@ -44,6 +49,7 @@ post {
             emailext(
                 from: 'Jenkins CI <nishant9272@gmail.com>',
                 to: 'nishant9272@gmail.com',
+                attachLog: true,
                 subject: "Build ${status}: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
                 mimeType: 'text/html',
                 body: """
