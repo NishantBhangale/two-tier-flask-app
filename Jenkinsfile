@@ -36,20 +36,10 @@ pipeline{
         }
     }
 post {
-    success {
-      emailtext(
-        subject: "Build Successful",
-        body: "Good News: Your build was successful!",
+      emailext(
+        subject: "Build Status: ${currentBuild.currentResult}",
+        body: "Check console output at ${env.BUILD_URL}",
         to: 'nishant9272@gmail.com'
       )
-    }
-    failure {
-        emailtext(
-        subject: "Build Failed",
-        body: "Bad News: Your build was Failed!",
-        to: 'nishant9272@gmail.com'
-      )
-
-    }
 }
 }
