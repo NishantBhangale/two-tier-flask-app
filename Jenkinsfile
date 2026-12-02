@@ -37,11 +37,36 @@ pipeline{
     }
 post {
     always {
-      emailext(
-        subject: "Build Status: ${currentBuild.currentResult}",
-        body: "Check console output at ${env.BUILD_URL}",
-        to: 'nishant9272@gmail.com'
-      )
+        script {
+            def status = currentBuild.currentResult
+            def statusColor = (status == 'SUCCESS') ? '#28a745' : (status == 'UNSTABLE' ? '#ffc107' : '#dc3545')
+
+            emailext(
+                from: 'Jenkins CI <nishant9272@gmail.com>',
+                to: 'nishant9272@gmail.com',
+                subject: "Build ${status}: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
+                mimeType: 'text/html',
+                body: """
+                    <div style="font-family: Arial, sans-serif; border: 1px solid #ddd; border-radius: 6px; padding: 16px; max-width: 500px;">
+                        <h3 style="margin-top: 0;">Jenkins Build Report</h3>
+                        <p><strong>Job:</strong> ${env.JOB_NAME}</p>
+                        <p><strong>Build Number:</strong> #${env.BUILD_NUMBER}</p>
+                        <p>
+                            <strong>Status:</strong> 
+                            <span style="background-color: ${statusColor}; color: #ffffff; padding: 3px 8px; border-radius: 4px; font-weight: bold;">
+                                ${status}
+                            </span>
+                        </p>
+                        <p style="margin-bottom: 0;">
+                            <a href="${env.BUILD_URL}console" style="color: #0366d6; text-decoration: none; font-weight: bold;">
+                                View Console Output &rarr;
+                            </a>
+                        </p>
+                    </div>
+                """
+            )
+        }
     }
 }
+
 }
